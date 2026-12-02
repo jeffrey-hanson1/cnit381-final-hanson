@@ -6,8 +6,8 @@
 |---|---|---|---|
 | Router1 | Gi0/0/0 | Router2 | Gi0/0/0 |
 | Router1 | Gi0/0/1 | Router3 | Gi0/0/0 |
-| Router2 | Gi0/0/1 | Router3 | Gi0/0/1 |
-| Router2 | Gi0/0/2 | Switch1 | Gi1/0/1 |
+| Router2 | Gi0/0/1 | Switch1 | Gi1/0/1 |
+| Router3 | Gi0/0/1 | Switch1 | Gi1/0/3 |
 | Switch1 | Gi1/0/24 | Switch2 | Gi1/0/24 |
 | Switch1 | Gi1/0/2 | DEVASC | Network Adapter |
 
@@ -29,6 +29,7 @@ DEVASC gateway: 192.168.30.2
 
 - VLAN 10: DATA
 - VLAN 20: VOICE
+- VLAN 23: TRANSIT (Router2 to Router3)
 - VLAN 30: MANAGEMENT
 
 ## Pre-deployment Requirements
@@ -109,17 +110,18 @@ no shutdown
 exit
 
 interface GigabitEthernet0/0/1
-description Link to Router3
-ip address 10.0.23.1 255.255.255.252
-no shutdown
-exit
-
-interface GigabitEthernet0/0/2
 description Trunk to Switch1
+no ip address
 no shutdown
 exit
 
-interface GigabitEthernet0/0/2.30
+interface GigabitEthernet0/0/1.23
+description Transit Link to Router3
+encapsulation dot1Q 23
+ip address 10.0.23.1 255.255.255.252
+exit
+
+interface GigabitEthernet0/0/1.30
 description Management VLAN Gateway
 encapsulation dot1Q 30
 ip address 192.168.30.2 255.255.255.0
@@ -198,6 +200,10 @@ login local
 transport input ssh
 exit
 
+vlan 23
+name TRANSIT
+exit
+
 vlan 30
 name MANAGEMENT
 exit
@@ -213,7 +219,14 @@ ip default-gateway 192.168.30.2
 interface GigabitEthernet1/0/1
 description Trunk to Router2
 switchport mode trunk
-switchport trunk allowed vlan 30
+switchport trunk allowed vlan 23,30
+no shutdown
+exit
+
+interface GigabitEthernet1/0/3
+description Link to Router3
+switchport mode access
+switchport access vlan 23
 no shutdown
 exit
 

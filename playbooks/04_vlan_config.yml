@@ -15,6 +15,14 @@
         - { id: 20, name: VOICE }
         - { id: 30, name: MANAGEMENT }
 
+    - name: Create transit VLAN 23 on Switch1
+      ios_config:
+        parents:
+          - vlan 23
+        lines:
+          - name TRANSIT
+      when: inventory_hostname == 'Switch1'
+
     - name: Configure inter-switch trunk
       ios_config:
         parents:
@@ -30,7 +38,18 @@
           - interface GigabitEthernet1/0/1
         lines:
           - switchport mode trunk
-          - switchport trunk allowed vlan 10,20,30
+          - switchport trunk allowed vlan 10,20,23,30
+          - no shutdown
+      when: inventory_hostname == 'Switch1'
+
+    - name: Configure Router3 transit port on Switch1
+      ios_config:
+        parents:
+          - interface GigabitEthernet1/0/3
+        lines:
+          - description Link to Router3
+          - switchport mode access
+          - switchport access vlan 23
           - no shutdown
       when: inventory_hostname == 'Switch1'
 

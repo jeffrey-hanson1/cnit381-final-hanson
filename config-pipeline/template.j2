@@ -7,6 +7,10 @@ vlan 10
  name DATA
 vlan 20
  name VOICE
+{% if device.hostname == 'Switch1' %}
+vlan 23
+ name TRANSIT
+{% endif %}
 vlan 30
  name MANAGEMENT
 !
@@ -22,7 +26,7 @@ interface {{ interface.name }}
 {% if interface.mode is defined %}
  switchport mode {{ interface.mode }}
 {% if interface.mode == 'trunk' %}
- switchport trunk allowed vlan 10,20,30
+  switchport trunk allowed vlan {{ interface.allowed_vlans | default('10,20,30') }}
 {% elif interface.mode == 'access' %}
  switchport access vlan {{ interface.vlan }}
  spanning-tree portfast
@@ -43,7 +47,7 @@ router eigrp 100
  no auto-summary
  passive-interface default
  no passive-interface GigabitEthernet0/0/0
- no passive-interface GigabitEthernet0/0/1
+ no passive-interface GigabitEthernet0/0/1{{ '.23' if device.hostname == 'Router2' else '' }}
 {% else %}
 ip default-gateway 192.168.30.2
 {% endif %}
