@@ -32,7 +32,7 @@
           - no auto-summary
           - passive-interface default
           - no passive-interface GigabitEthernet0/0/0
-          - no passive-interface GigabitEthernet0/0/1
+          - "no passive-interface GigabitEthernet0/0/1{{ '.23' if inventory_hostname == 'Router2' else '' }}"
 
     - name: Save configuration
       ios_config:

@@ -22,17 +22,17 @@ devices:
         description: Link to Router1
         ip: 10.0.12.2/30
       - name: GigabitEthernet0/0/1
-        description: Link to Router3
-        ip: 10.0.23.1/30
-      - name: GigabitEthernet0/0/2
         description: Trunk to Switch1
-      - name: GigabitEthernet0/0/2.10
+      - name: GigabitEthernet0/0/1.10
         vlan: 10
         ip: 192.168.10.1/24
-      - name: GigabitEthernet0/0/2.20
+      - name: GigabitEthernet0/0/1.20
         vlan: 20
         ip: 192.168.20.1/24
-      - name: GigabitEthernet0/0/2.30
+      - name: GigabitEthernet0/0/1.23
+        vlan: 23
+        ip: 10.0.23.1/30
+      - name: GigabitEthernet0/0/1.30
         vlan: 30
         ip: 192.168.30.2/24
       - name: Loopback1
@@ -41,6 +41,7 @@ devices:
         ip: 10.2.2.1/32
       - name: Loopback3
         ip: 10.2.3.1/32
+
 
   - hostname: Router3
     type: router
@@ -64,6 +65,7 @@ devices:
       - name: GigabitEthernet1/0/1
         description: Trunk to Router2
         mode: trunk
+        allowed_vlans: "10,20,23,30"
       - name: GigabitEthernet1/0/24
         description: Trunk to Switch2
         mode: trunk
@@ -71,6 +73,10 @@ devices:
         description: DEVASC Connection
         mode: access
         vlan: 30
+      - name: GigabitEthernet1/0/3
+        description: Link to Router3
+        mode: access
+        vlan: 23
       - name: Vlan30
         ip: 192.168.30.11/24
       - name: Loopback1
